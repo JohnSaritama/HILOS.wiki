@@ -138,15 +138,16 @@ public class Main {
 
         for (String url : urls) {
             LectorUrl processor = new LectorUrl(url);
-            Thread thread = Thread.startVirtualThread(processor); 
+            Thread thread = Thread.startVirtualThread(processor); // 🧵 Hilo virtual
             threads.add(thread);
             processors.add(processor);
         }
 
-        for (Thread t : threads) t.join();
+        for (Thread t : threads) t.join(); // Esperamos a que todos terminen
 
         Procesos.writeResults("resultados.csv", processors);
         System.out.println("-El archivo csv se ha generado correctamente.");
     }
 }
+
 ```
