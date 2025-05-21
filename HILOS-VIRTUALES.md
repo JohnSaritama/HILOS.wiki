@@ -129,6 +129,8 @@ executor.submit(() -> {
 
 
 # VENTAJAS Y DESVENTAJAS
+![image](https://github.com/user-attachments/assets/f2e66219-29fb-406c-8492-15691cb7ca45)
+
 
 | Ventajas                                                                                             | Desventajas                                                                                                                |
 |------------------------------------------------------------------------------------------------------|----------------------------------------------------------------------------------------------------------------------------|
@@ -137,3 +139,23 @@ executor.submit(() -> {
 | Reducción de uso de recursos lo que lleva a menor consumo de memoria y CPU.                                        | Complejidad en herramientas de monitoreo porque el seguimiento de millones de virtual threads puede ser un reto.                      |
 | Bloqueo eficiente que evita que las operaciones bloqueantes consuman recursos valiosos.                |                                                                                                                            |
 | Integración con APIs existente para una mejorar compatibilidad con la mayoría del código actual.                       |                                                                                                                            |
+
+# ESCENARIOS IDEALES PARA VIRTUAL THREADS
+Los virtual threads son especialmente útiles en aplicaciones donde la concurrencia es alta y las operaciones tienden a bloquearse esperando resultados externos. Por eso creo que estos serian sus escenarios ideales:
+
+ *  Aplicaciones web y microservicios que manejan grandes volúmenes de solicitudes concurrentes, como servidores HTTP. Al utilizar virtual threads, es posible atender miles de peticiones simultáneas sin agotar los recursos del sistema.
+
+ *  Tareas intensivas en operaciones de entrada/salida (I/O), como el acceso a bases de datos, la lectura o escritura de archivos, y las llamadas a servicios externos a través de APIs. Estas operaciones suelen provocar bloqueos, y los virtual threads permiten suspender la tarea sin ocupar un hilo físico mientras se espera la respuesta.
+
+ *  Sistemas altamente concurrentes o reactivos, donde la cantidad de tareas activas supera con diferencia el número de núcleos disponibles. Los virtual threads permiten escalar fácilmente sin necesidad de una arquitectura compleja.
+
+# LENGUAJES DE PROGRAMACIÓN CON IDEAS SIMILARES
+
+Aunque los virtual threads son una innovación importante en el ecosistema Java, la idea de hilos ligeros o concurrencia gestionada por el runtime no es nueva. Otros lenguajes modernos ya han implementado mecanismos similares:
+
+* Python: Mediante el uso de async / await y bibliotecas como asyncio, permite gestionar muchas operaciones concurrentes, especialmente para I/O. Sin embargo, Python no tiene múltiples hilos reales de ejecución por las limitaciones del GIL (Global Interpreter Lock), lo que limita su uso para tareas intensivas en CPU.
+
+* JavaScript / Node.js: Utiliza un modelo basado en event loop y callbacks asincrónicos, que también permite manejar muchas tareas concurrentes sin múltiples hilos del sistema operativo. Aunque eficiente para I/O, puede ser complejo de manejar en aplicaciones más estructuradas.
+
+# OPINIÓN PERSONAL SOBRE EL FUTURO DE LA PROPUESTA
+Para mi 
