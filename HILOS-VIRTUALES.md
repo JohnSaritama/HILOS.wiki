@@ -60,4 +60,20 @@ Los virtual threads son una evolución en la forma en que la JVM gestiona la con
 
 
 ## BLOQUEOS Y ESCALABILIDAD
-El problema de la aplicaciones concurrentes tradicionales es el bloqueo.
+En el modelo de concurrencia tradicional en Java, cada hilo de ejecución (Thread) está directamente respaldado por un hilo del sistema operativo. Cuando una operación bloqueante ocurre como una lectura de red o de disco, ese hilo del sistema permanece ocupado, lo que consume recursos del sistema incluso si está inactivo.
+
+Este enfoque tiene una limitación significativa de escalabilidad, ya que:
+
+* El número de hilos que el sistema operativo puede manejar eficientemente es limitado.
+
+* Crear y mantener miles de hilos pesados implica un alto consumo de memoria y CPU.
+
+* Cada operación bloqueante impide que ese hilo realice otras tareas mientras espera.
+
+Con los virtual threads, esta limitación desaparece:
+
+* Cuando una virtual thread encuentra una operación bloqueante (como I/O), la JVM puede suspenderla de manera cooperativa y liberar el carrier thread que la estaba ejecutando.
+
+* Este carrier thread queda libre para ejecutar otras virtual threads activas.
+
+* Esto permite manejar decenas o cientos de miles de tareas concurrentes sin saturar los recursos del sistema operativo.
