@@ -1,5 +1,6 @@
 # CODIGO DEL EXAMEN
 ### CODIGO MAIN
+```java
 package org.example;
 
 import java.io.*;
@@ -25,8 +26,9 @@ public class Main {
         System.out.println("-El archivo csv se ha generado correctamente.");
     }
 }
-
+```
 ### CLASE PARA PROCESOS
+```java
 package org.example;
 
 import java.io.*;
@@ -58,8 +60,9 @@ public class Procesos {
         }
     }
 }
-
+```
 ### CLASE PARA LEER URL
+```java
 package org.example;
 
 import java.io.BufferedReader;
@@ -118,9 +121,9 @@ public class LectorUrl implements Runnable {
         return internalLinks;
     }
 }
-
+```
 # CODIGO CON HILOS VIRTUALES
-
+```java
 package org.example;
 
 import java.io.IOException;
@@ -146,3 +149,4 @@ public class Main {
         System.out.println("-El archivo csv se ha generado correctamente.");
     }
 }
+```
