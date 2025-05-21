@@ -2,7 +2,7 @@
 ## NOMBRE: John Paul Saritama Saritama
 ![image](https://github.com/user-attachments/assets/c282fdb7-107d-43ac-a99b-f838f7b1803a)
 # INTRODUCCION
-## **Hilos virtuales**
+## **HILOS VIRTUALES**
 ![image](https://github.com/user-attachments/assets/7181ab3e-0c11-4164-bf68-fdf5f9876da1)
 
 
@@ -12,7 +12,7 @@ En el lenguaje de Java se implanto una nueva característica que se llama Virtua
 
 Los virtual threads son hilos ligeros gestionados por la máquina virtual (JVM) y no directamente por el sistema operativo, lo que permite crear y manejar millones de ellos con bajo consumo de recursos.
 
-## Máquina Virtual (JVM) 
+## MAQUINA VIRTUAL (JVM) 
 ![image](https://github.com/user-attachments/assets/38f6ead6-14dc-4cd8-a97f-e4734b596741)
 
 LA JVM(JAVA Virtual Machine)es una máquina virtual que permite ejecutar programas escritos en Java. Su función principal es interpretar o compilar en tiempo de ejecución (JIT - Just-In-Time) el bytecode (.class) generado por el compilador Java y ejecutarlo en la plataforma donde se está corriendo, sin necesidad de recompilar el programa para cada sistema operativo.
@@ -24,7 +24,7 @@ Principales responsabilidades de la JVM:
 * Manejo de hilos
 * Seguridad y aislamiento
 
-## Máquina Virtual (JVM) y Hilos Virtuales
+## MAQUINA VIRTUAL (JVM) Y HILOS VIRTUALES
 
 Los virtual threads son una evolución en la forma en que la JVM gestiona la concurrencia:
 
@@ -70,10 +70,70 @@ Este enfoque tiene una limitación significativa de escalabilidad, ya que:
 
 * Cada operación bloqueante impide que ese hilo realice otras tareas mientras espera.
 
-Con los virtual threads, esta limitación desaparece:
+En cambio con los virtual threads, estas limitaciones desaparecen:
 
 * Cuando una virtual thread encuentra una operación bloqueante (como I/O), la JVM puede suspenderla de manera cooperativa y liberar el carrier thread que la estaba ejecutando.
 
 * Este carrier thread queda libre para ejecutar otras virtual threads activas.
 
 * Esto permite manejar decenas o cientos de miles de tareas concurrentes sin saturar los recursos del sistema operativo.
+
+## CREACIÓN Y GESTIÓN DE VIRTUAL THREADS
+
+Java ha incorporado nuevas APIs y mejoras al lenguaje para facilitar el uso de estos hilos ligeros, manteniendo la compatibilidad con el modelo de concurrencia actual.
+
+**Creación directa con Thread.startVirtualThread**
+
+Java introduce una nueva forma de crear virtual threads sin necesidad de gestionar manualmente Runnable o Executors:
+
+```java
+
+Thread.startVirtualThread(() -> {
+    // Código concurrente
+    
+});
+```
+
+* Esta instrucción crea y lanza automáticamente una virtual thread.
+
+* El código dentro del bloque Runnable se ejecuta de forma concurrente.Cuando se bloquea por I/O, la JVM puede suspender la ejecución y liberar el carrier thread asociado.
+
+
+**Uso con Executors.newVirtualThreadPerTaskExecutor()**
+
+Para tareas más estructuradas o múltiples hilos, se puede utilizar un ExecutorService especializado:
+
+```java
+ExecutorService executor = Executors.newVirtualThreadPerTaskExecutor();
+
+executor.submit(() -> {
+    // codigo de tarea concurrente
+});
+
+```
+* Este ExecutorService crea una nueva virtual thread para cada tarea enviada.
+
+* Se comporta como un Executor tradicional, pero con hilos virtuales en lugar de hilos del sistema.
+
+* Es ideal para manejar muchas tareas concurrentes de forma simple y escalable.
+
+###  Características clave en su gestión:
+* Bajo costo: Crear una virtual thread es miles de veces más barato que un hilo del sistema operativo.
+
+* No necesitan pools complejos: Dado que son tan baratos, se pueden crear y destruir sin preocuparse por el reciclaje de hilos como con ThreadPoolExecutor.
+
+* Integración fluida: Usan las mismas interfaces (Runnable, Callable, ExecutorService) que los hilos tradicionales.
+
+* Depuración y seguimiento mejorados: Las herramientas del JDK como jstack y los IDEs modernos ya ofrecen soporte para visualizar y depurar virtual threads.
+
+
+
+# VENTAJAS Y DESVENTAJAS
+
+| Ventajas                                                                                             | Desventajas                                                                                                                |
+|------------------------------------------------------------------------------------------------------|----------------------------------------------------------------------------------------------------------------------------|
+| Alta escalabilidad que permite ejecutar millones de tareas concurrentes.                               | No todas las bibliotecas son compatibles, algunas bibliotecas realizan bloqueos nativos que no cooperan con los virtual threads. |
+| Modelo de programación simple es decir usa el mismo modelo de hilos tradicional.                            | Desempeño variable en ciertas cargas. No siempre supera al modelo tradicional si la carga no es intensamente concurrente.       |
+| Reducción de uso de recursos lo que lleva a menor consumo de memoria y CPU.                                        | Complejidad en herramientas de monitoreo porque el seguimiento de millones de virtual threads puede ser un reto.                      |
+| Bloqueo eficiente que evita que las operaciones bloqueantes consuman recursos valiosos.                |                                                                                                                            |
+| Integración con APIs existente para una mejorar compatibilidad con la mayoría del código actual.                       |                                                                                                                            |
