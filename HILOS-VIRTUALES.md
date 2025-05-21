@@ -37,14 +37,27 @@ Los virtual threads son una evolución en la forma en que la JVM gestiona la con
 * La JVM decide cuándo asociar temporalmente un carrier thread (hilo real) a una virtual thread para que esta pueda ejecutar una tarea.
 
 # CONCEPTOS FUNDAMENTALES
+## CONCEPTOS FUNDAMENTALES DE CARRIER THREADS Y VIRTUAL THREADS
+| Concepto            | Carrier Thread                        | Virtual Thread                            |
+| ------------------- | ------------------------------------- | ----------------------------------------- |
+| ¿Qué es?            | Hilo real del sistema operativo       | Hilo ligero gestionado por la JVM         |
+| ¿Quién lo gestiona? | El sistema operativo                  | La JVM                                    |
+| ¿Cantidad posible?  | Limitada por recursos del sistema     | Millones de posibles hilos                |
+| ¿Se bloquea?        | Sí, y consume recursos mientras tanto | Sí, pero no bloquea el hilo físico        |
+| ¿Uso?               | Ejecuta código de virtual threads     | Representa una unidad de ejecución lógica |
 
-## Carrier Threads vs Virtual Threads
-| Característica        | Carrier Threads (Platform Threads)                              | Virtual Threads (Project Loom)                                      |
-|-----------------------|------------------------------------------------------------------|----------------------------------------------------------------------|
-| Implementación        | Hilos tradicionales de Java, ligados al sistema operativo       | Hilos gestionados por la JVM                                        |
-| Relación con SO       | Cada hilo Java se asigna directamente a un hilo del sistema     | No están permanentemente ligados a hilos del sistema operativo      |
-| Costo de creación     | Alto, debido al uso de recursos del sistema                     | Bajo, mucho más ligeros en términos de recursos                     |
-| Escalabilidad         | Limitada por los recursos del sistema                           | Altamente escalables, miles o millones pueden coexistir             |
-| Comportamiento en bloqueo | Ocupa el hilo del sistema mientras está bloqueado              | Libera el hilo del sistema al bloquearse, permitiendo reutilización |
-| Disponibilidad        | Disponible desde siempre en Java                                | Introducidos con Project Loom (desde Java 19 como preview)          |
+## CARRIER THREADS VS VIRTUAL THREADS
+| Característica                         | Carrier Threads                                                    | Virtual Threads                                                     |
+|----------------------------------------|--------------------------------------------------------------------|----------------------------------------------------------------------|
+| Definición                             | Hilos del sistema operativo (OS threads) gestionados por la JVM    | Hilos ligeros gestionados íntegramente por la JVM                   |
+| Relación con OS Threads                | Cada uno es un hilo real del sistema operativo                     | No están ligados permanentemente a un hilo del sistema operativo    |
+| Uso principal                          | Ejecutar código de virtual threads                                 | Ejecutar tareas concurrentes con bajo coste                         |
+| Montaje/Desmontaje                    | Una virtual thread se monta sobre un carrier thread al ejecutarse, y se desmonta al bloquearse | Se montan temporalmente sobre carrier threads solo cuando se ejecutan |
+| Comportamiento ante bloqueo            | Si la virtual thread se bloquea, libera el carrier thread          | Al bloquearse, no ocupan hilos físicos                              |
+| Coste de creación y mantenimiento      | Alto, limitado por recursos del sistema                            | Muy bajo, se pueden crear millones                                   |
+| Escenarios ideales                     | Útil como soporte de ejecución de múltiples virtual threads        | Ideal para aplicaciones con muchas tareas I/O bloqueantes           |
+| Eficiencia                             | Limitada por el número de hilos del sistema operativo              | Altamente eficiente en términos de uso de CPU y memoria             |
 
+
+## BLOQUEOS Y ESCALABILIDAD
+El problema de la aplicaciones concurrentes tradicionales es el bloqueo.
